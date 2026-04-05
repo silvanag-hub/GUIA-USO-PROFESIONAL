@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guía de Uso Profesional — Cuaderno Clínico</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --pink:#e91e63; --pink-dark:#c2185b; --pink-deep:#880e4f;
+      --pink-light:#fce4ec; --pink-pale:#fff5f8;
+      --cream:#fdf8f3; --paper:#fffefb;
+      --ink:#2c1a12; --ink-mid:#6b4c3b; --ink-light:#a88070; --rule:#f5d6e0;
+      --f1:#e91e63; --f2:#7b1fa2; --f3:#1565c0; --f4:#2e7d32;
+      --f1l:#fce4ec; --f2l:#f3e5f5; --f3l:#e3f2fd; --f4l:#e8f5e9;
+    }
+    body { background:var(--cream); background-image:radial-gradient(ellipse at 15% 10%,rgba(233,30,99,.05) 0%,transparent 55%),radial-gradient(ellipse at 85% 90%,rgba(123,31,162,.04) 0%,transparent 50%); min-height:100vh; font-family:'DM Sans',sans-serif; color:var(--ink); }
+
+    /* COVER */
+    .cover { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; padding:3rem 2rem; text-align:center; animation:fadeUp .8s ease both; }
+    .cover-badge { font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--pink); font-weight:500; margin-bottom:1.2rem; border:1px solid var(--pink-light); padding:5px 16px; border-radius:20px; background:var(--pink-light); }
+    .cover h1 { font-family:'Playfair Display',serif; font-size:clamp(26px,5vw,42px); font-weight:700; line-height:1.15; color:var(--ink); margin-bottom:.6rem; max-width:580px; }
+    .cover h1 em { color:var(--pink); font-style:italic; }
+    .cover-sub { font-size:14.5px; color:var(--ink-mid); max-width:420px; line-height:1.65; margin-bottom:2.5rem; }
+    .cover-phases { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; max-width:500px; width:100%; margin-bottom:2.5rem; }
+    .cover-phase { border-radius:12px; padding:14px 16px; text-align:left; cursor:pointer; transition:transform .18s,box-shadow .18s; border:1.5px solid transparent; }
+    .cover-phase:hover { transform:translateY(-3px); box-shadow:0 8px 24px rgba(0,0,0,.08); }
+    .cp1{background:var(--f1l);border-color:rgba(233,30,99,.2);} .cp2{background:var(--f2l);border-color:rgba(123,31,162,.2);}
+    .cp3{background:var(--f3l);border-color:rgba(21,101,192,.2);} .cp4{background:var(--f4l);border-color:rgba(46,125,50,.2);}
+    .cp-num { font-size:10px; font-weight:500; letter-spacing:.12em; text-transform:uppercase; margin-bottom:4px; }
+    .cp-title { font-size:13px; font-weight:500; line-height:1.35; }
+    .cp-sessions { font-size:11px; margin-top:3px; opacity:.75; }
+    .cp1 .cp-num,.cp1 .cp-title,.cp1 .cp-sessions{color:var(--f1);}
+    .cp2 .cp-num,.cp2 .cp-title,.cp2 .cp-sessions{color:var(--f2);}
+    .cp3 .cp-num,.cp3 .cp-title,.cp3 .cp-sessions{color:var(--f3);}
+    .cp4 .cp-num,.cp4 .cp-title,.cp4 .cp-sessions{color:var(--f4);}
+    .btn-start { font-family:'DM Sans',sans-serif; font-size:14px; font-weight:500; background:var(--pink); color:white; border:none; padding:13px 36px; border-radius:8px; cursor:pointer; transition:background .15s,transform .1s; }
+    .btn-start:hover { background:var(--pink-dark); transform:translateY(-1px); }
+
+    /* APP */
+    .app { display:none; min-height:100vh; flex-direction:column; }
+    .app.visible { display:flex; }
+
+    /* Topbar */
+    .topbar { background:var(--paper); border-bottom:1px solid var(--rule); padding:11px 20px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:100; gap:10px; flex-wrap:wrap; }
+    .topbar-title { font-family:'Playfair Display',serif; font-size:14px; font-style:italic; color:var(--ink); white-space:nowrap; }
+    .topbar-title span { color:var(--pink); }
+    .topbar-nav { display:flex; gap:5px; flex-wrap:wrap; justify-content:center; }
+    .phase-tab { font-size:11px; font-weight:500; padding:5px 11px; border-radius:20px; cursor:pointer; transition:all .18s; border:1.5px solid transparent; white-space:nowrap; }
+    .phase-tab.t1{color:var(--f1);border-color:rgba(233,30,99,.25);} .phase-tab.t1.active,.phase-tab.t1:hover{background:var(--f1l);}
+    .phase-tab.t2{color:var(--f2);border-color:rgba(123,31,162,.25);} .phase-tab.t2.active,.phase-tab.t2:hover{background:var(--f2l);}
+    .phase-tab.t3{color:var(--f3);border-color:rgba(21,101,192,.25);} .phase-tab.t3.active,.phase-tab.t3:hover{background:var(--f3l);}
+    .phase-tab.t4{color:var(--f4);border-color:rgba(46,125,50,.25);} .phase-tab.t4.active,.phase-tab.t4:hover{background:var(--f4l);}
+    .btn-home { font-size:11px; font-weight:500; background:transparent; border:1.5px solid var(--rule); color:var(--ink-light); padding:5px 12px; border-radius:20px; cursor:pointer; transition:all .15s; white-space:nowrap; }
+    .btn-home:hover { border-color:var(--pink-light); color:var(--pink); }
+
+    /* Layout */
+    .main { display:flex; flex:1; }
+    .sidebar { width:210px; min-width:210px; background:var(--paper); border-right:1px solid var(--rule); padding:18px 0; position:sticky; top:57px; height:calc(100vh - 57px); overflow-y:auto; }
+    .sidebar-phase-label { font-size:10px; font-weight:500; letter-spacing:.14em; text-transform:uppercase; padding:8px 18px 4px; margin-top:6px; display:block; }
+    .s1{color:var(--f1);} .s2{color:var(--f2);} .s3{color:var(--f3);} .s4{color:var(--f4);}
+    .sidebar-item { display:block; padding:7px 18px; font-size:12px; color:var(--ink-mid); cursor:pointer; transition:all .15s; border-left:3px solid transparent; line-height:1.4; }
+    .sidebar-item:hover { color:var(--ink); background:var(--pink-pale); }
+    .sidebar-divider { height:1px; background:var(--rule); margin:8px 18px; }
+
+    /* Content */
+    .content { flex:1; padding:32px 36px; max-width:740px; }
+    @keyframes fadeIn { from{opacity:0;transform:translateX(6px)} to{opacity:1;transform:translateX(0)} }
+
+    /* Phase header */
+    .phase-header { display:flex; align-items:flex-start; gap:14px; margin-bottom:24px; padding-bottom:18px; border-bottom:1px dashed var(--rule); }
+    .phase-badge { font-size:10.5px; font-weight:500; letter-spacing:.1em; text-transform:uppercase; padding:4px 11px; border-radius:20px; white-space:nowrap; margin-top:4px; }
+    .pb1{background:var(--f1l);color:var(--f1);} .pb2{background:var(--f2l);color:var(--f2);}
+    .pb3{background:var(--f3l);color:var(--f3);} .pb4{background:var(--f4l);color:var(--f4);}
+    .phase-header-text h2 { font-family:'Playfair Display',serif; font-size:22px; font-weight:700; color:var(--ink); line-height:1.2; margin-bottom:5px; }
+    .phase-header-text p { font-size:13px; color:var(--ink-mid); line-height:1.65; max-width:520px; }
+
+    /* Tool card */
+    .tool-card { background:var(--paper); border:1px solid var(--rule); border-radius:14px; padding:22px 24px; margin-bottom:18px; position:relative; overflow:hidden; }
+    .tool-card::before { content:''; position:absolute; left:0;top:0;bottom:0; width:4px; }
+    .tc1::before{background:var(--f1);} .tc2::before{background:var(--f2);}
+    .tc3::before{background:var(--f3);} .tc4::before{background:var(--f4);}
+    .tool-number { font-size:10px; font-weight:500; letter-spacing:.14em; text-transform:uppercase; margin-bottom:3px; }
+    .tc1 .tool-number{color:var(--f1);} .tc2 .tool-number{color:var(--f2);}
+    .tc3 .tool-number{color:var(--f3);} .tc4 .tool-number{color:var(--f4);}
+    .tool-card h3 { font-family:'Playfair Display',serif; font-size:17px; font-weight:700; color:var(--ink); margin-bottom:3px; line-height:1.25; }
+    .tool-subtitle { font-size:11.5px; color:var(--ink-light); font-style:italic; margin-bottom:14px; }
+    .field-label { font-size:10px; font-weight:500; letter-spacing:.12em; text-transform:uppercase; margin-bottom:5px; margin-top:12px; display:block; }
+    .tc1 .field-label{color:var(--f1);} .tc2 .field-label{color:var(--f2);}
+    .tc3 .field-label{color:var(--f3);} .tc4 .field-label{color:var(--f4);}
+    .tag { display:inline-block; font-size:11px; font-weight:500; padding:3px 10px; border-radius:20px; margin-right:4px; margin-bottom:4px; }
+    .tag-sesion{background:#fce4ec;color:#c2185b;} .tag-paciente{background:#f3e5f5;color:#7b1fa2;}
+    .tag-cuando{background:#fff3e0;color:#e65100;} .tag-tipo{background:#e3f2fd;color:#1565c0;}
+    .tag-obj{background:#e8f5e9;color:#2e7d32;} .tag-profund{background:#ede7f6;color:#4527a0;}
+    .tag-riesgo{background:#ffebee;color:#b71c1c;}
+    .field-text { font-size:13px; color:var(--ink-mid); line-height:1.65; margin-top:4px; }
+    .quote-box { border-radius:0 8px 8px 0; padding:11px 14px; margin:10px 0 4px; }
+    .qb1{background:#fce4ec;border-left:3px solid var(--f1);} .qb1 p{color:#880e4f;}
+    .qb2{background:#f3e5f5;border-left:3px solid var(--f2);} .qb2 p{color:#4a148c;}
+    .qb3{background:#e3f2fd;border-left:3px solid var(--f3);} .qb3 p{color:#0d47a1;}
+    .qb4{background:#e8f5e9;border-left:3px solid var(--f4);} .qb4 p{color:#1b5e20;}
+    .quote-box p { font-size:12.5px; font-style:italic; line-height:1.65; }
+
+    /* ABC */
+    .abc-row{display:flex;gap:6px;margin:8px 0;}
+    .abc-box{flex:1;border-radius:8px;padding:9px 7px;text-align:center;}
+    .abc-box .letter{font-size:19px;font-weight:700;display:block;font-family:'Playfair Display',serif;}
+    .abc-box .word{font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:2px;}
+    .abc-box .desc{font-size:10.5px;line-height:1.4;}
+    .abc-a{background:#fff3e0;} .abc-a .letter,.abc-a .word{color:#e64a19;} .abc-a .desc{color:#6d4c41;}
+    .abc-b{background:#f3e5f5;} .abc-b .letter,.abc-b .word{color:#7b1fa2;} .abc-b .desc{color:#4a148c;}
+    .abc-c{background:#e8f5e9;} .abc-c .letter,.abc-c .word{color:#2e7d32;} .abc-c .desc{color:#33691e;}
+
+    /* Emotions */
+    .emotions-row{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0;}
+    .emo{font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;}
+    .emo-ansiedad{background:#fff3e0;color:#bf360c;} .emo-miedo{background:#fce4ec;color:#880e4f;}
+    .emo-tristeza{background:#e3f2fd;color:#0d47a1;} .emo-ira{background:#ffebee;color:#b71c1c;}
+    .emo-culpa{background:#f3e5f5;color:#4a148c;}
+    .scale-bar{display:flex;align-items:center;gap:7px;margin:5px 0 8px;}
+    .scale-bar span{font-size:10.5px;color:var(--ink-light);}
+    .scale-dots{display:flex;gap:3px;} .sd{width:17px;height:8px;border-radius:3px;}
+
+    /* Apego */
+    .apego-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0;}
+    .apego-card{border-radius:8px;padding:10px 11px;}
+    .apego-card .a-tipo{font-size:11.5px;font-weight:500;margin-bottom:4px;display:block;}
+    .apego-card .a-desc{font-size:11px;line-height:1.45;}
+    .ap-seguro{background:#e8f5e9;} .ap-seguro .a-tipo{color:#2e7d32;} .ap-seguro .a-desc{color:#388e3c;}
+    .ap-ansioso{background:#fff8e1;} .ap-ansioso .a-tipo{color:#f57f17;} .ap-ansioso .a-desc{color:#f9a825;}
+    .ap-evitativ{background:#e3f2fd;} .ap-evitativ .a-tipo{color:#1565c0;} .ap-evitativ .a-desc{color:#1976d2;}
+    .ap-desorg{background:#fce4ec;} .ap-desorg .a-tipo{color:#ad1457;} .ap-desorg .a-desc{color:#c2185b;}
+
+    /* Instr */
+    .instr-item{display:flex;gap:9px;align-items:flex-start;margin-bottom:7px;}
+    .instr-num{border-radius:50%;width:18px;height:18px;min-width:18px;font-size:10px;font-weight:500;display:flex;align-items:center;justify-content:center;margin-top:2px;color:white;}
+    .in1{background:var(--f1);} .in2{background:var(--f2);} .in3{background:var(--f3);} .in4{background:var(--f4);}
+    .instr-item p{font-size:13px;color:var(--ink-mid);line-height:1.55;}
+
+    /* Info box */
+    .info-box{border-radius:10px;padding:15px 17px;margin-bottom:18px;}
+    .ib1{background:var(--f1l);border:1px solid rgba(233,30,99,.2);} .ib1 h4{color:var(--f1);}
+    .ib2{background:var(--f2l);border:1px solid rgba(123,31,162,.2);} .ib2 h4{color:var(--f2);}
+    .ib3{background:var(--f3l);border:1px solid rgba(21,101,192,.2);} .ib3 h4{color:var(--f3);}
+    .ib4{background:var(--f4l);border:1px solid rgba(46,125,50,.2);} .ib4 h4{color:var(--f4);}
+    .info-box h4{font-size:11.5px;font-weight:500;margin-bottom:7px;letter-spacing:.03em;}
+    .info-box p{font-size:13px;line-height:1.65;color:var(--ink-mid);}
+
+    /* Pages */
+    .phase-page{display:none;}
+    .phase-page.active{display:block;animation:fadeIn .35s ease;}
+
+    @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+    @media(max-width:640px){
+      .sidebar{display:none;}
+      .content{padding:20px 16px;}
+      .cover-phases{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover" id="cover">
+  <span class="cover-badge">Recurso exclusivo del profesional</span>
+  <h1>Guía de Uso <em>Profesional</em></h1>
+  <p class="cover-sub">Cuaderno clínico con herramientas organizadas por fase terapéutica. Cada recurso incluye indicaciones de sesión, perfil de consultante e instrucciones de aplicación.</p>
+
+  <div class="cover-phases">
+    <div class="cover-phase cp1" onclick="openApp(1)">
+      <div class="cp-num">Fase 1</div>
+      <div class="cp-title">Encuadre y Admisión</div>
+      <div class="cp-sessions">Sesión 1</div>
+    </div>
+    <div class="cover-phase cp2" onclick="openApp(2)">
+      <div class="cp-num">Fase 2</div>
+      <div class="cp-title">Evaluación Sistemática</div>
+      <div class="cp-sessions">Sesiones 1 a 3</div>
+    </div>
+    <div class="cover-phase cp3" onclick="openApp(3)">
+      <div class="cp-num">Fase 3</div>
+      <div class="cp-title">Exploración Vincular y Operativo</div>
+      <div class="cp-sessions">Sesiones 3 a 5</div>
+    </div>
+    <div class="cover-phase cp4" onclick="openApp(4)">
+      <div class="cp-num">Fase 4</div>
+      <div class="cp-title">Intervención y Cierre de Encuentro</div>
+      <div class="cp-sessions">Sesión 4 en adelante</div>
+    </div>
+  </div>
+  <button class="btn-start" onclick="openApp(1)">Abrir Guía →</button>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+  <div class="topbar">
+    <div class="topbar-title">Guía <span>Profesional</span></div>
+    <div class="topbar-nav">
+      <span class="phase-tab t1 active" id="tab1" onclick="showPhase(1)">Fase 1</span>
+      <span class="phase-tab t2" id="tab2" onclick="showPhase(2)">Fase 2</span>
+      <span class="phase-tab t3" id="tab3" onclick="showPhase(3)">Fase 3</span>
+      <span class="phase-tab t4" id="tab4" onclick="showPhase(4)">Fase 4</span>
+    </div>
+    <button class="btn-home" onclick="goHome()">← Portada</button>
+  </div>
+
+  <div class="main">
+    <div class="sidebar">
+      <span class="sidebar-phase-label s1">Fase 1</span>
+      <span class="sidebar-item" onclick="jumpTo('t1-1')">1° Contrato Terapéutico</span>
+      <span class="sidebar-item" onclick="jumpTo('t1-2')">2° Guía Primera Entrevista</span>
+      <span class="sidebar-item" onclick="jumpTo('t1-info')">ℹ Información de la Fase</span>
+      <div class="sidebar-divider"></div>
+      <span class="sidebar-phase-label s2">Fase 2</span>
+      <span class="sidebar-item" onclick="jumpTo('t2-1')">Guía de Entrevista Clínica General</span>
+      <span class="sidebar-item" onclick="jumpTo('t2-2')">Guía Historia Clínica — Anamnesis</span>
+      <span class="sidebar-item" onclick="jumpTo('t2-3')">Historia Clínica Digital</span>
+      <span class="sidebar-item" onclick="jumpTo('t2-4')">Pasos de la Entrevista</span>
+      <span class="sidebar-item" onclick="jumpTo('t2-5')">Protocolo Evaluación de Riesgo</span>
+      <div class="sidebar-divider"></div>
+      <span class="sidebar-phase-label s3">Fase 3</span>
+      <span class="sidebar-item" onclick="jumpTo('t3-1')">Cuestionario Clínico de Apego</span>
+      <span class="sidebar-item" onclick="jumpTo('t3-2')">Cuestionario Apego Adulto (AAQ)</span>
+      <span class="sidebar-item" onclick="jumpTo('t3-3')">Escala Relaciones Cercanas (ECR-S)</span>
+      <div class="sidebar-divider"></div>
+      <span class="sidebar-phase-label s4">Fase 4</span>
+      <span class="sidebar-item" onclick="jumpTo('t4-1')">Diario de Emociones y Pensamientos</span>
+      <span class="sidebar-item" onclick="jumpTo('t4-2')">Autoregistro</span>
+    </div>
+
+    <div class="content" id="content">
+
+      <!-- FASE 1 -->
+      <div class="phase-page active" id="phase1">
+        <div class="phase-header">
+          <span class="phase-badge pb1">Fase 1 · Sesión 1</span>
+          <div class="phase-header-text">
+            <h2>Encuadre y Admisión</h2>
+            <p>Primera toma de contacto formal. El objetivo es establecer el vínculo terapéutico, definir el encuadre y asegurar el consentimiento informado antes de iniciar cualquier evaluación.</p>
+          </div>
+        </div>
+
+        <div class="tool-card tc1" id="t1-1">
+          <div class="tool-number">Herramienta 1 · Fase 1</div>
+          <h3>Contrato Terapéutico</h3>
+          <div class="tool-subtitle">Protocolo de encuadre y consentimiento informado</div>
+          <span class="field-label">Objetivo</span>
+          <span class="tag tag-obj">Límites éticos · Honorarios · Compromisos</span>
+          <span class="field-label">Cuándo aplicar</span>
+          <span class="tag tag-sesion">Final del Encuentro 1</span>
+          <p class="field-text">Se aplica una vez que el consultante ha expresado voluntariamente su deseo de iniciar el proceso. No debe presentarse antes de que el consultante haya podido exponer su motivo de consulta.</p>
+          <span class="field-label">Con qué consultante</span>
+          <span class="tag tag-paciente">Todo consultante adulto que inicia proceso</span>
+          <span class="field-label">Instrucciones para el profesional</span>
+          <div class="instr-item"><div class="instr-num in1">1</div><p>Lea junto al consultante cada cláusula del contrato en voz alta o pídale que lo lea él mismo.</p></div>
+          <div class="instr-item"><div class="instr-num in1">2</div><p>Aclare dudas sobre confidencialidad, frecuencia, honorarios y modalidad (presencial/virtual).</p></div>
+          <div class="instr-item"><div class="instr-num in1">3</div><p>Firmen ambas partes antes de cerrar el encuentro. Entregue una copia al consultante.</p></div>
+          <span class="field-label">Pregunta de validación</span>
+          <div class="quote-box qb1"><p>"¿Tiene alguna duda sobre los compromisos de confidencialidad o la modalidad de los encuentros que acabamos de leer?"</p></div>
+        </div>
+
+        <div class="tool-card tc1" id="t1-2">
+          <div class="tool-number">Herramienta 2 · Fase 1</div>
+          <h3>Guía Profesional para la Primera Entrevista</h3>
+          <div class="tool-subtitle">Anamnesis inicial — estructura semidirigida de apertura</div>
+          <span class="field-label">Cuándo aplicar</span>
+          <span class="tag tag-sesion">Encuentro 1 — apertura</span>
+          <p class="field-text">Es el primer instrumento activo del encuentro. Organiza la escucha del profesional y facilita que el consultante relate su motivo de consulta con mínima directividad.</p>
+          <span class="field-label">Con qué consultante</span>
+          <span class="tag tag-paciente">Todo consultante adulto que inicia proceso</span>
+          <p class="field-text">Especialmente útil en consultantes que presentan quejas somáticas o síntomas difusos que requieren una genealogía del problema.</p>
+          <span class="field-label">Instrucciones para el profesional</span>
+          <div class="instr-item"><div class="instr-num in1">1</div><p>Inicie con una pregunta abierta: <em>"¿Qué lo trajo aquí hoy?"</em> y deje hablar sin interrupciones al menos 3–5 minutos.</p></div>
+          <div class="instr-item"><div class="instr-num in1">2</div><p>Registre: motivo de consulta, tiempo de evolución, intentos previos de solución y contexto vital actual.</p></div>
+          <div class="instr-item"><div class="instr-num in1">3</div><p>Use la guía como mapa interno, no como cuestionario. El consultante no debe percibir que está siendo interrogado.</p></div>
+          <span class="field-label">Pregunta de cierre de apertura</span>
+          <div class="quote-box qb1"><p>"De todo lo que me contó hoy, ¿hay algo que sienta que es lo más urgente o lo que más le pesa en este momento?"</p></div>
+        </div>
+
+        <div class="tool-card tc1" id="t1-info">
+          <div class="tool-number">ℹ Información de la Fase 1</div>
+          <h3>¿Por qué estas herramientas van primero?</h3>
+          <p class="field-text" style="margin-top:10px;">La Fase 1 no es una fase de evaluación: es una fase de <strong>encuadre y vínculo</strong>. Iniciar con el Contrato Terapéutico y la Guía de Primera Entrevista responde a tres principios clínicos fundamentales:</p>
+          <div style="margin-top:14px;">
+            <div class="instr-item"><div class="instr-num in1">1</div><p><strong>Ética antes que técnica.</strong> El consentimiento informado y la claridad del encuadre protegen al consultante y al profesional desde el primer contacto.</p></div>
+            <div class="instr-item"><div class="instr-num in1">2</div><p><strong>El vínculo como condición de eficacia.</strong> Ningún instrumento de evaluación será válido si el consultante no se siente seguro y escuchado primero.</p></div>
+            <div class="instr-item"><div class="instr-num in1">3</div><p><strong>La demanda antes que el diagnóstico.</strong> Es imprescindible conocer el motivo de consulta en las propias palabras del consultante antes de aplicar cualquier protocolo.</p></div>
+          </div>
+          <div class="info-box ib1" style="margin-top:14px;">
+            <h4>Secuencia recomendada en Sesión 1</h4>
+            <p>Apertura libre (escucha) → Guía de primera entrevista (estructura interna del profesional) → Cierre con Contrato Terapéutico (si el consultante decide continuar).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- FASE 2 -->
+      <div class="phase-page" id="phase2">
+        <div class="phase-header">
+          <span class="phase-badge pb2">Fase 2 · Sesiones 1 a 3</span>
+          <div class="phase-header-text">
+            <h2>Evaluación Sistemática</h2>
+            <p>Una vez establecido el vínculo inicial, esta fase profundiza en la historia clínica, identifica el problema operativamente y evalúa factores de riesgo antes de diseñar cualquier intervención.</p>
+          </div>
+        </div>
+
+        <div class="tool-card tc2" id="t2-1">
+          <div class="tool-number">Herramienta 1 · Fase 2</div>
+          <h3>Guía de Entrevista Clínica General</h3>
+          <div class="tool-subtitle">Entrevista semiestructurada de evaluación clínica</div>
+          <span class="field-label">En qué encuentro usarlo</span>
+          <span class="tag tag-cuando">Encuentro 2 — inicio de evaluación formal</span>
+          <span class="field-label">Con qué consultante</span>
+          <span class="tag tag-tipo">Todo consultante en proceso activo</span>
+          <p class="field-text">Especialmente indicada cuando el motivo de consulta presentado en el Encuentro 1 es amplio, difuso o involucra múltiples áreas vitales.</p>
+          <span class="field-label">Instrucciones para el profesional</span>
+          <div class="instr-item"><div class="instr-num in2">1</div><p>Utilícela como hoja de ruta interna. Explore: área laboral, familiar, relacional, salud física, hábitos y sueño.</p></div>
+          <div class="instr-item"><div class="instr-num in2">2</div><p>Identifique el área de mayor malestar subjetivo y priorícela para profundizar en encuentros siguientes.</p></div>
+          <div class="instr-item"><div class="instr-num in2">3</div><p>Registre los recursos y fortalezas del consultante, no solo los problemas.</p></div>
+          <span class="field-label">Pregunta orientadora</span>
+          <div class="quote-box qb2"><p>"Si pudiera cambiar una sola cosa de su vida en este momento, ¿qué sería y por qué eso primero?"</p></div>
+        </div>
+
+        <div class="tool-card tc2" id="t2-2">
+          <div class="tool-number">Herramienta 2 · Fase 2</div>
+          <h3>Guía para la Historia Clínica — Anamnesis</h3>
+          <div class="tool-subtitle">Registro estructurado de antecedentes personales y familiares</div>
+          <span class="field-label">En qué encuentro usarlo</span>
+          <span class="tag tag-cuando">Encuentro 1 o 2 — puede dividirse en dos tiempos</span>
+          <span class="field-label">Con qué consultante</span>
+          <span class="tag tag-tipo">Todo consultante adulto que inicia proceso</span>
+          <p class="field-text">Esencial en consultantes con sintomatología compleja, historia de tratamientos previos, o cuando se sospecha patología de base que requiera derivación o trabajo interdisciplinario.</p>
+          <span class="field-label">Instrucciones para el profesional</span>
+          <div class="instr-item"><div class="instr-num in2">1</div><p>Complete los datos de filiación, motivo de consulta, historia del problema actual y antecedentes personales patológicos.</p></div>
+          <div class="instr-item"><div class="instr-num in2">2</div><p>Indague antecedentes familiares con sensibilidad — evite el formato cuestionario, use narrativa conversacional.</p></div>
+          <div class="instr-item"><div class="instr-num in2">3</div><p>Pregunte por tratamientos psicológicos o psiquiátricos previos y su resultado percibido por el consultante.</p></div>
+          <span class="field-label">Pregunta de exploración</span>
+          <div class="quote-box qb2"><p>"¿Recuerda cuándo fue la primera vez que sintió esto? ¿Qué estaba pasando en su vida en ese momento?"</p></div>
+        </div>
+
+        <div class="tool-card tc2" id="t2-3">
+          <div class="tool-number">Herramienta 3 · Fase 2</div>
+          <h3>Historia Clínica Digital</h3>
+          <div class="tool-subtitle">Registro digital unificado del proceso terapéutico</div>
+          <span class="field-label">En qué encuentro usarlo</span>
+          <span class="tag tag-cuando">Desde el Encuentro 1 — uso continuo a lo largo del proceso</span>
+          <span class="field-label">Con qué consultante</span>
+          <span class="tag tag-tipo">Todos los consultantes en proceso</span>
+          <p class="field-text">Reemplaza o complementa el registro en papel. Permite acceder rápidamente a la evolución del consultante entre encuentros y facilita la supervisión clínica.</p>
+          <span class="field-label">Instrucciones para el profesional</span>
+          <div class="instr-item"><div class="instr-num in2">1</div><p>Complete la Historia Clínica Digital luego de cada encuentro, no durante, para preservar la calidad de la escucha.</p></div>
+          <div class="instr-item"><div class="instr-num in2">2</div><p>Registre: fecha, duración, contenido central del encuentro, hipótesis de trabajo actualizada y próximo objetivo.</p></div>
+        </div>
+
+        <div class="tool-card tc2" id="t2-4">
+          <div class="tool-number">Herramienta 4 · Fase 2</div>
+          <h3>Pasos de la Entrevista</h3>
+          <div class="tool-subtitle">Protocolo estructurado de conducción de la entrevista clínica</div>
+          <span class="field-label">En qué encuentro usarlo</span>
+          <span class="tag tag-cuando">Encuentros 1 a 3 — fase de evaluación</span>
+          <span class="field-label">Con qué consultante</span>
+          <span class="tag tag-tipo">Consultantes con dificultad para narrar su experiencia</span>
+          <p class="field-text">Especialmente útil con consultantes que tienden a dispersarse, que se bloquean ante preguntas abiertas, o que presentan alta carga emocional desde el inicio.</p>
+          <span class="field-label">Instrucciones para el profesional</span>
+          <div class="instr-item"><div class="instr-num in2">1</div><p><strong>Apertura:</strong> Bienvenida, encuadre del tiempo y objetivo del encuentro.</p></div>
+          <div class="instr-item"><div class="instr-num in2">2</div><p><strong>Exploración:</strong> Motivo de consulta, historia del problema, impacto en áreas vitales.</p></div>
+          <div class="instr-item"><div class="instr-num in2">3</div><p><strong>Hipótesis:</strong> Devolución tentativa y contraste con el consultante.</p></div>
+          <div class="instr-item"><div class="instr-num in2">4</div><p><strong>Cierre:</strong> Síntesis del encuentro, tarea si aplica y acuerdo de próximo encuentro.</p></div>
+        </div>
+
+        <div class="tool-card tc2" id="t2-5">
+          <div class="tool-number">Herramienta 5 · Fase 2</div>
+          <h3>Protocolo de Evaluación de Riesgo</h3>
+          <div class="tool-subtitle">Valoración clínica de riesgo vital y de terceros</div>
+          <span class="field-label">En qué encuentro usarlo</span>
+          <span class="tag tag-riesgo">Ante cualquier señal de alerta — sin excepción</span>
+          <p class="field-text">No tiene encuentro fijo: se activa ante cualquier mención directa o indirecta de ideación suicida, autolesiones, riesgo hacia terceros o situaciones de vulnerabilidad extrema.</p>
+          <span class="field-label">Con qué consultante</span>
+          <span class="tag tag-riesgo">Todo consultante que presente señales de riesgo</span>
+          <span class="field-label">Instrucciones para el profesional</span>
+          <div class="instr-item"><div class="instr-num in2">1</div><p>Evalúe ideación (pasiva/activa), plan, intención y medios disponibles. No evite la pregunta directa.</p></div>
+          <div class="instr-item"><div class="instr-num in2">2</div><p>Registre el nivel de riesgo: bajo, moderado o alto, y las acciones tomadas en cada caso.</p></div>
+          <div class="instr-item"><div class="instr-num in2">3</div><p>En riesgo alto: no finalice el encuentro sin un plan de seguridad acordado. Si corresponde, involucre la red de apoyo.</p></div>
+          <span class="field-label">Pregunta directa recomendada</span>
+          <div class="quote-box qb2"><p>"¿Ha tenido pensamientos de hacerse daño o de que sería mejor no estar aquí? Necesito que sea honesto/a conmigo para poder ayudarlo/a bien."</p></div>
+        </div>
+      </div>
+
+      <!-- FASE 3 -->
+      <div class="phase-page" id="phase3">
+        <div class="phase-header">
+          <span class="phase-badge pb3">Fase 3 · Sesiones 3 a 5</span>
+          <div class="phase-header-text">
+            <h2>Exploración Vincular y Operativo</h2>
+            <p>Con los síntomas urgentes estabilizados, esta fase profundiza en los patrones relacionales, los estilos de apego y los esquemas vinculares que sostienen el malestar del consultante.</p>
+          </div>
+        </div>
+
+        <div class="tool-card tc3" id="t3-1">
+          <div class="tool-number">Herramienta 1 · Fase 3</div>
+          <h3>Cuestionario Clínico de Apego</h3>
+          <div class="tool-subtitle">Evaluación clínica del estilo de apego predominante</div>
+          <span class="field-label">En qué encuentro usarlo</span>
+          <span class="tag tag-profund">Encuentro 3 o 4 — fase de profundización</span>
+          <p class="field-text">Aplicar únicamente después de haber estabilizado los síntomas más urgentes y una vez que existe un vínculo terapéutico consolidado.</p>
+          <span class="field-label">Con qué consultante</span>
+          <span class="tag tag-tipo">Adultos con conflictos relacionales recurrentes · Miedo al compromiso · Dependencia emocional</span>
+          <span class="field-label">Estilos de apego</span>
+          <div class="apego-grid">
+            <div class="apego-card ap-seguro"><span class="a-tipo">Seguro</span><span class="a-desc">Comodidad con la intimidad y la autonomía</span></div>
+            <div class="apego-card ap-ansioso"><span class="a-tipo">Ansioso</span><span class="a-desc">Miedo al abandono, hiperactivación del vínculo</span></div>
+            <div class="apego-card ap-evitativ"><span class="a-tipo">Evitativo</span><span class="a-desc">Distancia emocional, incomodidad con la cercanía</span></div>
+            <div class="apego-card ap-desorg"><span class="a-tipo">Desorganizado</span><span class="a-desc">Ambivalencia intensa, vínculos caóticos</span></div>
+          </div>
+          <span class="field-label">Instrucciones para el profesional</span>
+          <div class="instr-item"><div class="instr-num in3">1</div><p>Presente el cuestionario como una exploración, no como un diagnóstico. Enfatice que no hay respuestas correctas.</p></div>
+          <div class="instr-item"><div class="instr-num in3">2</div><p>Use los resultados como punto de partida para la reflexión conjunta, no como etiqueta.</p></div>
+          <span class="field-label">Pregunta de reflexión</span>
+          <div class="quote-box qb3"><p>"Al leer estas descripciones, ¿con cuál siente que se identifica más? ¿Le recuerda a alguna relación importante en su historia?"</p></div>
+        </div>
+
+        <div class="tool-card tc3" id="t3-2">
+          <div class="tool-number">Herramienta 2 · Fase 3</div>
+          <h3>Cuestionario de Apego Adulto (AAQ)</h3>
+          <div class="tool-subtitle">Instrumento estandarizado de autoreporte sobre estilos vinculares</div>
+          <span class="field-label">En qué encuentro usarlo</span>
+          <span class="tag tag-profund">Encuentro 4 o 5</span>
+          <p class="field-text">Complementa al Cuestionario Clínico de Apego con una medición más estandarizada. Permite comparar resultados cuantitativos con la impresión clínica cualitativa.</p>
+          <span class="field-label">Con qué consultante</span>
+          <span class="tag tag-tipo">Adultos con historia de relaciones inestables o insatisfactorias</span>
+          <p class="field-text">Especialmente útil cuando el consultante tiene dificultad para reconocer sus propios patrones vinculares de forma narrativa.</p>
+          <span class="field-label">Instrucciones para el profesional</span>
+          <div class="instr-item"><div class="instr-num in3">1</div><p>Entregue el cuestionario para completar en sala o como tarea entre encuentros.</p></div>
+          <div class="instr-item"><div class="instr-num in3">2</div><p>Dedique el inicio del siguiente encuentro a revisar los resultados juntos y conectarlos con situaciones concretas de la historia del consultante.</p></div>
+          <div class="instr-item"><div class="instr-num in3">3</div><p>Contraste los resultados del AAQ con su observación clínica: las discrepancias también son clínicamente significativas.</p></div>
+        </div>
+
+        <div class="tool-card tc3" id="t3-3">
+          <div class="tool-number">Herramienta 3 · Fase 3</div>
+          <h3>Escala de Relaciones Cercanas (ECR-S)</h3>
+          <div class="tool-subtitle">Medición dimensional de ansiedad y evitación en vínculos de apego</div>
+          <span class="field-label">En qué encuentro usarlo</span>
+          <span class="tag tag-profund">Encuentro 4 o 5 — puede usarse junto al AAQ</span>
+          <span class="field-label">Con qué consultante</span>
+          <span class="tag tag-tipo">Parejas en crisis · Dificultades de intimidad · Patrones de dependencia</span>
+          <p class="field-text">La ECR-S mide dos dimensiones: <strong>ansiedad</strong> (miedo al abandono) y <strong>evitación</strong> (distancia emocional). Especialmente útil en conflictiva vincular y de pareja.</p>
+          <span class="field-label">Instrucciones para el profesional</span>
+          <div class="instr-item"><div class="instr-num in3">1</div><p>Administre la escala y puntúe las dos dimensiones por separado (ansiedad y evitación).</p></div>
+          <div class="instr-item"><div class="instr-num in3">2</div><p>Grafique los resultados en los cuadrantes del modelo bidimensional para que el consultante lo visualice.</p></div>
+          <div class="instr-item"><div class="instr-num in3">3</div><p>Conecte los puntajes con situaciones relacionales concretas que el consultante haya narrado previamente.</p></div>
+          <span class="field-label">Pregunta de integración</span>
+          <div class="quote-box qb3"><p>"¿Reconoce este patrón en su relación actual? ¿En qué momentos concretos siente que esto se activa más?"</p></div>
+        </div>
+      </div>
+
+      <!-- FASE 4 -->
+      <div class="phase-page" id="phase4">
+        <div class="phase-header">
+          <span class="phase-badge pb4">Fase 4 · Sesión 4 en adelante</span>
+          <div class="phase-header-text">
+            <h2>Intervención y Cierre de Encuentro</h2>
+            <p>Fase de trabajo activo. Las herramientas de esta fase se utilizan tanto en el encuentro como entre sesiones para consolidar los aprendizajes y promover el autorregistro del consultante.</p>
+          </div>
+        </div>
+
+        <div class="tool-card tc4" id="t4-1">
+          <div class="tool-number">Herramienta 1 · Fase 4</div>
+          <h3>Mi Diario de Emociones y Pensamientos</h3>
+          <div class="tool-subtitle">Herramienta de registro para el trabajo entre encuentros</div>
+          <span class="field-label">En qué encuentro usarlo</span>
+          <span class="tag tag-obj">Encuentro 4 en adelante — intervención activa</span>
+          <p class="field-text">Se introduce una vez que el consultante comprende la relación entre pensamiento automático, emoción y conducta. No debe entregarse antes de esa psicoeducación.</p>
+          <span class="field-label">Con qué consultante</span>
+          <span class="tag tag-tipo">Rumiación constante · Alta autocrítica · Desregulación emocional</span>
+          <span class="field-label">Emociones a calificar (0 – 10)</span>
+          <div class="emotions-row">
+            <span class="emo emo-ansiedad">Ansiedad</span>
+            <span class="emo emo-miedo">Miedo</span>
+            <span class="emo emo-tristeza">Tristeza</span>
+            <span class="emo emo-ira">Ira</span>
+            <span class="emo emo-culpa">Culpa</span>
+          </div>
+          <div class="scale-bar">
+            <span>0</span>
+            <div class="scale-dots">
+              <div class="sd" style="background:#e8f5e9;"></div><div class="sd" style="background:#c8e6c9;"></div>
+              <div class="sd" style="background:#fff9c4;"></div><div class="sd" style="background:#ffe082;"></div>
+              <div class="sd" style="background:#ffcc02;"></div><div class="sd" style="background:#ffb300;"></div>
+              <div class="sd" style="background:#ff8f00;"></div><div class="sd" style="background:#ff6f00;"></div>
+              <div class="sd" style="background:#e64a19;"></div><div class="sd" style="background:#b71c1c;"></div>
+            </div>
+            <span>10</span>
+          </div>
+          <span class="field-label">Instrucciones para el profesional</span>
+          <div class="instr-item"><div class="instr-num in4">1</div><p>Explique el uso del diario en el encuentro antes de enviarlo: modele un registro con un ejemplo concreto del propio consultante.</p></div>
+          <div class="instr-item"><div class="instr-num in4">2</div><p>Pida calificar la intensidad de cada emoción del 0 al 10 y registrar el pensamiento automático asociado.</p></div>
+          <div class="instr-item"><div class="instr-num in4">3</div><p>Dedique los primeros 10 minutos del encuentro siguiente a revisar el diario conjuntamente.</p></div>
+          <span class="field-label">Pregunta de cierre de revisión</span>
+          <div class="quote-box qb4"><p>"Al leer tu diario hoy, ¿qué aprendiste de esa situación y qué estrategias podrías usar la próxima vez?"</p></div>
+        </div>
+
+        <div class="tool-card tc4" id="t4-2">
+          <div class="tool-number">Herramienta 2 · Fase 4</div>
+          <h3>Autoregistro</h3>
+          <div class="tool-subtitle">Registro estructurado de situación, pensamiento, emoción y conducta</div>
+          <span class="field-label">En qué encuentro usarlo</span>
+          <span class="tag tag-obj">Encuentro 4 en adelante — como tarea intersesión</span>
+          <p class="field-text">Complementa el Diario de Emociones con un formato más estructurado en columnas. Se introduce cuando el consultante ya tiene práctica con el registro libre del diario.</p>
+          <span class="field-label">Con qué consultante</span>
+          <span class="tag tag-tipo">Consultantes con buena adherencia al trabajo intersesión</span>
+          <p class="field-text">Ideal para consultantes con patrones cognitivos rígidos o distorsiones recurrentes identificadas que se benefician de la estructura visual para organizar su experiencia interna.</p>
+          <span class="field-label">Columnas del autoregistro</span>
+          <div class="abc-row">
+            <div class="abc-box abc-a"><span class="word">Situación</span><span class="desc">¿Qué pasó? ¿Dónde, cuándo y con quién?</span></div>
+            <div class="abc-box abc-b"><span class="word">Pensamiento</span><span class="desc">¿Qué me dije a mí mismo en ese momento?</span></div>
+            <div class="abc-box abc-c"><span class="word">Emoción / Conducta</span><span class="desc">¿Qué sentí y qué hice a continuación?</span></div>
+          </div>
+          <span class="field-label">Instrucciones para el profesional</span>
+          <div class="instr-item"><div class="instr-num in4">1</div><p>Entregue la plantilla al finalizar el encuentro en el que se haya identificado un patrón cognitivo relevante.</p></div>
+          <div class="instr-item"><div class="instr-num in4">2</div><p>Indique que complete al menos una situación por día, preferentemente en el momento en que ocurre.</p></div>
+          <div class="instr-item"><div class="instr-num in4">3</div><p>Use los registros como insumo central de los encuentros siguientes: permiten detectar patrones, no solo eventos aislados.</p></div>
+          <span class="field-label">Pregunta de análisis en encuentro</span>
+          <div class="quote-box qb4"><p>"Al revisar estos registros, ¿qué patrón nota? ¿Hay situaciones, personas o momentos del día que se repiten?"</p></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentPhase = 1;
+
+  function openApp(phase) {
+    document.getElementById('cover').style.display = 'none';
+    document.getElementById('app').classList.add('visible');
+    showPhase(phase);
+  }
+
+  function goHome() {
+    document.getElementById('cover').style.display = 'flex';
+    document.getElementById('app').classList.remove('visible');
+  }
+
+  function showPhase(n) {
+    currentPhase = n;
+    document.querySelectorAll('.phase-page').forEach(p => p.classList.remove('active'));
+    document.getElementById('phase' + n).classList.add('active');
+    document.querySelectorAll('.phase-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab' + n).classList.add('active');
+    document.getElementById('content').scrollTop = 0;
+    window.scrollTo(0, 0);
+  }
+
+  function jumpTo(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const phase = el.closest('.phase-page');
+    if (phase) {
+      const n = parseInt(phase.id.replace('phase', ''));
+      showPhase(n);
+      setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+    }
+  }
+</script>
+</body>
+</html>
